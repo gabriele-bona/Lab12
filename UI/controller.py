@@ -7,6 +7,12 @@ class Controller:
     def __init__(self, view: View, model: Model):
         self._view = view
         self._model = model
+        self.soglia = None
+
+    def handle_soglia_change(self, e):
+        self.soglia = None
+        self._view.pulsante_cammino_minimo.disabled = True
+        self._view.page.update()
 
     def handle_grafo(self, e):
         """Callback per il pulsante 'Crea Grafo'."""
@@ -23,6 +29,10 @@ class Controller:
             return
 
         self._model.build_weighted_graph(anno)
+        self.soglia = None
+        self._view.pulsante_cammino_minimo.disabled = True
+        self._view.lista_visualizzazione_2.controls.clear()
+        self._view.lista_visualizzazione_3.controls.clear()
         self._view.lista_visualizzazione_1.controls.clear()
         self._view.lista_visualizzazione_1.controls.append(
             ft.Text(f"Grafo calcolato: {self._model.G.number_of_nodes()} nodi, {self._model.G.number_of_edges()} archi")
@@ -56,8 +66,20 @@ class Controller:
         minori, maggiori = self._model.count_edges_by_threshold(soglia)
         self._view.lista_visualizzazione_2.controls.clear()
         self._view.lista_visualizzazione_2.controls.append(ft.Text(f"Archi < {soglia}: {minori}, Archi > {soglia}: {maggiori}"))
+        self.soglia = soglia
+        self._view.pulsante_cammino_minimo.disabled = False
         self._view.page.update()
 
     """Implementare la parte di ricerca del cammino minimo"""
-    # TODO
+    def handle_cammino_minimo(self, e):
+        # archi = self._model.cammino_minimo_nx(self.soglia)
+        archi = self._model.cammino_minimo_ricorsivo(self.soglia)
+        self._view.lista_visualizzazione_3.controls.clear()
+        if not archi:
+            self._view.lista_visualizzazione_3.controls.append(ft.Text("Nessun cammino valido trovato."))
+        else:
+            self._view.lista_visualizzazione_3.controls.append(ft.Text("Cammino minimo:"))
+        for u,v,p in archi:
+            self._view.lista_visualizzazione_3.controls.append(ft.Text(f"{u} -> {v} [peso: {p:.2f}]"))
+        self._view.page.update()
 
